@@ -1,0 +1,11 @@
+dataset,direction,phase,queries,delta_map_vs_constant_pp,low_pp,high_pp,rank1_wins_vs_grid,rank1_losses_vs_grid,repaired_soft_losses,retained_soft_gains,new_losses,mean_soft_weight
+market,calibration,clean,120,-0.000417,-0.011112,0.008248,0,0,0,0,0,0.43651
+market,calibration,rect,120,0.033863,-0.015933,0.10509,0,0,0,0,0,0.681612
+market,calibration,vertical,120,0.03135,0.001098,0.073706,1,0,0,1,0,0.661556
+market,calibration,texture,120,0.00829,-0.004777,0.027282,0,0,0,0,0,0.45509
+prcc,A→B,clean,71,0.005673,-0.000549,0.013492,0,0,0,0,0,0.477295
+prcc,A→B,rect,71,0.068512,0.025071,0.118444,0,0,0,0,0,0.682613
+prcc,A→B,vertical,71,0.034494,0.012252,0.061331,0,0,0,0,0,0.669362
+prcc,B→A,clean,71,0.001167,-0.003763,0.005795,0,0,0,0,0,0.467697
+prcc,B→A,rect,71,0.034265,0.004666,0.066298,0,0,0,0,0,0.698965
+prcc,B→A,vertical,71,-0.003887,-0.03106,0.032241,0,2,1,0,0,0.679191
