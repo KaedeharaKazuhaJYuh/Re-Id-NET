@@ -8,19 +8,30 @@ BUCKETS = ("branch_still_rank1", "branch_positive_rank2_to_k",
            "both_branches_below_k_clean_had_candidate",
            "both_branches_below_k_clean_had_no_candidate")
 
+def _first_hit(row, valid, positive_indices):
+    """Rank the best valid positive, breaking ties by original gallery index."""
+    best = positive_indices[np.argmax(row[positive_indices])]
+    score = row[best]
+    higher = np.count_nonzero(valid & (row > score))
+    tied_before = np.count_nonzero(valid[:best] & (row[:best] == score))
+    return 1 + higher + tied_before
+
+
 def decompose(clean, masked, query_ids, query_cams, gallery_ids, gallery_cams, *, k=5):
     """Aligned scores only; output aggregate counts, never candidate or query IDs.
 
     Restrict the primary denominator to clean-equal hits that masked equal misses.
     The buckets describe evidence in observed ranks, not causal attribution.
-    Scorer filters apply only to assessment, after sorting the full gallery.
+    Scorer filters apply only to assessment, without changing the full-gallery tie order.
     """
     qid, qc, gid, gc = map(np.asarray, (query_ids, query_cams, gallery_ids, gallery_cams))
     if isinstance(k, bool) or not isinstance(k, (int,np.integer)) or k < 2 or any(a.ndim != 1 for a in (qid,qc,gid,gc)) or len(qid)!=len(qc) or len(gid)!=len(gc):
         raise ValueError("Invalid k or evaluation metadata")
+    if any(a.dtype.kind not in "iuf" or not np.isfinite(a).all() for a in (qid, qc, gid, gc)):
+        raise ValueError("Expected finite numeric identities and cameras")
     shape = (len(qid),len(gid))
     phases = [dict((m,np.asarray(group[m])) for m in MODES) for group in (clean,masked)]
-    if any(x.shape!=shape or not np.isfinite(x).all() for group in phases for x in group.values()):
+    if any(x.dtype.kind not in "iuf" or x.shape!=shape or not np.isfinite(x).all() for group in phases for x in group.values()):
         raise ValueError("Mismatched, malformed, or nonfinite scores")
     counts=Counter()
     buckets=Counter(dict.fromkeys(BUCKETS,0))
@@ -31,13 +42,13 @@ def decompose(clean, masked, query_ids, query_cams, gallery_ids, gallery_cams, *
             continue
         valid = (gid!=-1) & ~((gid==ident)&(gc==cam))
         matches = gid==ident
-        if not (valid&matches).any():
+        positive_indices = np.flatnonzero(valid & matches)
+        if not positive_indices.size:
             continue
-        def first_hit(row):
-            order=np.argsort(-row,kind="stable")
-            hits=matches[order[valid[order]]]
-            return int(np.flatnonzero(hits)[0])+1
-        before,after=({key:first_hit(x[i]) for key,x in group.items()} for group in phases)
+        before, after = (
+            {key: _first_hit(x[i], valid, positive_indices) for key, x in group.items()}
+            for group in phases
+        )
         counts["valid_queries"]+=1
         for key in MODES:
             a,b=before[key],after[key]

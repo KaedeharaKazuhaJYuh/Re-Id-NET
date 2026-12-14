@@ -209,23 +209,30 @@ def evaluate_reid(query_features, query_pids, query_camids,
     if not torch.isfinite(qf).all() or not torch.isfinite(gf).all():
         raise ValueError("Non-finite features cannot be evaluated")
     qf, gf = normalize(qf, dim=1), normalize(gf, dim=1)
-    avg_precision, rank1 = [], []
+    for labels in (qp, qc, gp, gc):
+        if (labels.is_complex() or labels.dtype == torch.bool or
+                not torch.isfinite(labels).all() or
+                (labels.is_floating_point() and not labels.eq(labels.trunc()).all())):
+            raise ValueError("Expected finite integer identity and camera labels")
+    ap_sum, rank1_sum, count = 0., 0, 0
     for start in range(0, len(qf), 128):
-        similarities = qf[start:start + 128] @ gf.T
+        batch = slice(start, start + 128)
+        similarities = qf[batch] @ gf.T
         orders = similarities.argsort(dim=1, descending=True, stable=True)
-        for offset, order in enumerate(orders):
-            i = start + offset
-            if qp[i] == -1:
-                continue
-            keep = (gp[order] != -1) & ~((gp[order] == qp[i]) & (gc[order] == qc[i]))
-            hits = gp[order[keep]] == qp[i]
-            ranks = hits.nonzero().flatten() + 1
-            if not ranks.numel():
-                continue
-            precision = torch.arange(1, len(ranks) + 1).float() / ranks
-            avg_precision.append(float(precision.mean()))
-            rank1.append(float(hits[0]))
-    if not avg_precision:
+        # Compute ranks after exclusions without per-query Python indexing.
+        ids = gp[orders]
+        same = ids.eq(qp[batch, None])
+        keep = ids.ne(-1) & ~(same & gc[orders].eq(qc[batch, None]))
+        hits = same & keep & qp[batch, None].ne(-1)
+        rows, cols = hits.nonzero(as_tuple=True)
+        if not rows.numel():
+            continue
+        ranks = keep.cumsum(1, dtype=torch.int32)[rows, cols]
+        hit_numbers = hits.cumsum(1, dtype=torch.int32)[rows, cols]
+        positives = hits.sum(1)
+        count += int(positives.gt(0).sum())
+        rank1_sum += int(ranks.eq(1).sum())
+        ap_sum += float((hit_numbers.double() / ranks / positives[rows]).sum())
+    if not count:
         raise ValueError("No query identity has a valid cross-camera gallery match")
-    return {"mAP": sum(avg_precision) / len(avg_precision),
-            "rank1": sum(rank1) / len(rank1), "valid_queries": len(rank1)}
+    return {"mAP": ap_sum / count, "rank1": rank1_sum / count, "valid_queries": count}
