@@ -1,0 +1,5 @@
+direction,phase,queries,raw_change,valid_change,same_identity,both_wrong,gains,losses,grid_hits,soft_hits,interior_only,oracle_extra,unreachable,upper_gain_pp
+market,clean,120,0,1,1,0,0,0,100,100,0,0,20,0.0
+market,rect,120,7,5,4,0,1,0,58,59,0,1,61,0.8333333333333334
+market,vertical,120,4,6,4,1,1,0,83,84,0,1,36,0.8333333333333334
+market,texture,120,0,0,0,0,0,0,18,18,0,0,102,0.0

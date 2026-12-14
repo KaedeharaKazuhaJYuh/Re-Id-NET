@@ -1,0 +1,5 @@
+direction,phase,queries,raw_change,valid_change,same_identity,both_wrong,gains,losses,grid_hits,soft_hits,interior_only,oracle_extra,unreachable,upper_gain_pp
+train,clean,481,4,4,2,1,0,1,317,316,0,0,164,0.0
+train,heavy,481,26,26,8,14,2,2,149,149,0,2,330,0.4158004158004158
+train,heavy_vertical,481,30,30,8,8,7,7,271,271,0,7,203,1.4553014553014554
+train,texture,481,2,2,0,1,0,1,52,51,0,0,429,0.0
