@@ -1,0 +1,44 @@
+{
+  "dataset": "market1501",
+  "backend": "official-tiny",
+  "torch": "2.7.1+cu128",
+  "device": "cuda",
+  "structure": "full",
+  "variant": "none",
+  "seed": 17,
+  "shape": [
+    256,
+    128
+  ],
+  "p": 16,
+  "k": 4,
+  "tau": 0.1,
+  "margin": 0.3,
+  "cov_weight": 0.1,
+  "consistency_weight": 0.1,
+  "steps": 120,
+  "epochs": [
+    {
+      "epoch": 1,
+      "steps": 120,
+      "lr": 0.00035,
+      "partial": true,
+      "loss": 15.678231088320414,
+      "base": 15.678231088320414,
+      "id": 10.689886625607809,
+      "triplet": 1.1484617042044798,
+      "aux": 12.799608604113262,
+      "ratr": 0.0,
+      "ratr_intra": 0.0,
+      "ratr_inter": 0.0,
+      "cov": 0.0,
+      "consistency": 0.0
+    }
+  ],
+  "training_seconds": 220.25218051899992,
+  "timing_and_memory_scope": "current_process",
+  "imagenet_weights_supplied": true,
+  "params_including_train_heads": 43404646,
+  "peak_cuda_allocated_bytes": 9944560128,
+  "evaluation": null
+}
