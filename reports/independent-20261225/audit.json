@@ -1,0 +1,16 @@
+{
+  "source": "dcca7fefafde105b143b58beae9a1aea90b5b791e46c73183e4855a356e9872c",
+  "development_ids": 71,
+  "val_ids": 150,
+  "train_val_shared": 150,
+  "test_val_shared": 0,
+  "test_val_duplicate": 0,
+  "excluded_train_duplicates": 1,
+  "common_ids": 137,
+  "gallery": {
+    "A": 1520,
+    "B": 1497,
+    "C": 1713
+  },
+  "pack": "973b2678c9901c982b8e115d039d13c0288868309f5372d69c98e7dea8322b95"
+}
